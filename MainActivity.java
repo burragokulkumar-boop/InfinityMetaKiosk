@@ -705,41 +705,57 @@ public class MainActivity extends Activity {
 
         divider(box);
 
+        String installedDate = "—";
+        try {
+            long firstInstallTime = getPackageManager()
+                    .getPackageInfo(getPackageName(), 0).firstInstallTime;
+            installedDate = new java.text.SimpleDateFormat(
+                    "yyMMdd",
+                    java.util.Locale.US
+            ).format(new java.util.Date(firstInstallTime));
+        } catch (Exception ignored) {
+        }
+
+        String deviceAlias = new DeviceRegistration(this).getDeviceName();
+        if (deviceAlias == null || deviceAlias.trim().isEmpty()) {
+            deviceAlias = "268065734_Android_1";
+        }
+
         TextView version =
                 label(
-                        "Version\n1.0.6",
+                        "Version\\n" + BuildConfig.VERSION_NAME,
                         16,
                         Color.rgb(24, 24, 24)
                 );
 
-        version.setPadding(
-                0,
-                dp(10),
-                0,
-                0
-        );
-
+        version.setPadding(0, dp(10), 0, 0);
         box.addView(
                 version,
-                new LinearLayout.LayoutParams(
-                        -1,
-                        dp(81)
-                )
+                new LinearLayout.LayoutParams(-1, dp(81))
         );
 
         TextView date =
                 label(
-                        "Installed date\n260808",
+                        "Installed date\\n" + installedDate,
                         16,
                         Color.rgb(24, 24, 24)
                 );
 
         box.addView(
                 date,
-                new LinearLayout.LayoutParams(
-                        -1,
-                        dp(77)
-                )
+                new LinearLayout.LayoutParams(-1, dp(77))
+        );
+
+        TextView alias =
+                label(
+                        "Device alias\\n" + deviceAlias,
+                        16,
+                        Color.rgb(24, 24, 24)
+                );
+
+        box.addView(
+                alias,
+                new LinearLayout.LayoutParams(-1, dp(77))
         );
 
         TextView done =
