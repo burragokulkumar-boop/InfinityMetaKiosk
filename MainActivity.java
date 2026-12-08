@@ -709,10 +709,8 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) {
         }
 
-        String deviceAlias = new DeviceRegistration(this).getDeviceName();
-        if (deviceAlias == null || deviceAlias.trim().isEmpty()) {
-            deviceAlias = "268065734_Android_1";
-        }
+        // Fixed device alias requested for the kiosk information panel.
+        String deviceAlias = "2680657734";
 
         TextView version =
                 label(
