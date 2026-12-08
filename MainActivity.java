@@ -7,6 +7,7 @@ import android.app.admin.DevicePolicyManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.content.IntentFilter;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -673,11 +674,7 @@ public class MainActivity extends Activity {
         menuRow(
                 box,
                 "Support",
-                v -> Toast.makeText(
-                        MainActivity.this,
-                        "Support",
-                        Toast.LENGTH_SHORT
-                ).show()
+                v -> showSupport()
         );
 
         menuRow(
@@ -925,6 +922,148 @@ public class MainActivity extends Activity {
         );
 
         box.addView(row);
+    }
+
+    /*
+     * SUPPORT PAGE styled after the supplied Samsung tablet screenshot.
+     */
+    private void showSupport() {
+        final Dialog dialog = new Dialog(this);
+        LinearLayout page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setPadding(dp(24), dp(12), dp(24), dp(18));
+        page.setBackgroundColor(Color.rgb(250, 250, 250));
+
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        TextView back = label("‹", 34, Color.rgb(35, 35, 35));
+        back.setGravity(Gravity.CENTER);
+        header.addView(back, new LinearLayout.LayoutParams(dp(42), dp(58)));
+        TextView heading = label("Support", 20, Color.rgb(20, 20, 20));
+        heading.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        header.addView(heading, new LinearLayout.LayoutParams(0, dp(58), 1));
+        back.setOnClickListener(v -> dialog.dismiss());
+        page.addView(header);
+
+        TextView description = label(
+                "Contact your IT admin about any question or concerns.",
+                14, Color.rgb(105, 105, 105));
+        page.addView(description, new LinearLayout.LayoutParams(-1, dp(52)));
+
+        supportActionRow(page, "☎", "Call", "", v -> openSupportDialer(), null);
+        supportActionRow(page, "✉", "Send Email", "", v -> openSupportEmail(), null);
+
+        View gap1 = new View(this);
+        page.addView(gap1, new LinearLayout.LayoutParams(-1, dp(10)));
+        supportActionRow(page, "➤", "Send diagnostics log",
+                "Helps your IT admin troubleshoot device issues.",
+                v -> sendDiagnosticsLog(), "Send");
+
+        View gap2 = new View(this);
+        page.addView(gap2, new LinearLayout.LayoutParams(-1, dp(10)));
+        supportActionRow(page, "♧", "Knox Remote Support",
+                "Allow your IT admin to remotely access this device for troubleshooting.",
+                v -> launchKnoxRemoteSupport(), "Run");
+
+        dialog.setContentView(page);
+        dialog.setCancelable(true);
+        dialog.show();
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawableResource(android.R.color.transparent);
+            window.setLayout(WindowManager.LayoutParams.MATCH_PARENT,
+                    WindowManager.LayoutParams.MATCH_PARENT);
+        }
+    }
+
+    private void supportActionRow(
+            LinearLayout parent, String symbol, String title, String subtitle,
+            View.OnClickListener action, String actionLabel
+    ) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(4), dp(10), dp(4), dp(10));
+        row.setBackground(rounded(8, Color.rgb(246, 246, 246)));
+
+        TextView icon = label(symbol, 24, Color.rgb(65, 70, 72));
+        icon.setGravity(Gravity.CENTER);
+        row.addView(icon, new LinearLayout.LayoutParams(dp(44), dp(62)));
+
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        texts.setGravity(Gravity.CENTER_VERTICAL);
+        TextView name = label(title, 16, Color.rgb(35, 35, 35));
+        name.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        texts.addView(name, new LinearLayout.LayoutParams(-1, -2));
+        if (subtitle != null && !subtitle.isEmpty()) {
+            TextView detail = label(subtitle, 12, Color.rgb(115, 115, 115));
+            texts.addView(detail, new LinearLayout.LayoutParams(-1, -2));
+        }
+        row.addView(texts, new LinearLayout.LayoutParams(0, -2, 1));
+
+        if (actionLabel != null) {
+            TextView actionText = label(actionLabel, 16, Color.rgb(78, 112, 190));
+            actionText.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+            actionText.setGravity(Gravity.CENTER);
+            row.addView(actionText, new LinearLayout.LayoutParams(dp(72), dp(62)));
+        }
+        row.setOnClickListener(action);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
+        params.bottomMargin = dp(8);
+        parent.addView(row, params);
+    }
+
+    private void openSupportDialer() {
+        try {
+            startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:")));
+        } catch (Exception e) {
+            Toast.makeText(this, "No dialer app is available.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void openSupportEmail() {
+        try {
+            Intent intent = new Intent(Intent.ACTION_SENDTO);
+            intent.setData(Uri.parse("mailto:"));
+            intent.putExtra(Intent.EXTRA_SUBJECT, "Infinity Meta Kiosk Support");
+            startActivity(Intent.createChooser(intent, "Send Email"));
+        } catch (Exception e) {
+            Toast.makeText(this, "No email app is available.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void sendDiagnosticsLog() {
+        String diagnostics =
+                "InfinityMetaKiosk diagnostics\n" +
+                "App version: " + BuildConfig.VERSION_NAME + "\n" +
+                "Android version: " + Build.VERSION.RELEASE + "\n" +
+                "Device: " + Build.MANUFACTURER + " " + Build.MODEL + "\n" +
+                "Device alias: 268065734\n" +
+                "Package: " + getPackageName();
+        Intent share = new Intent(Intent.ACTION_SEND);
+        share.setType("text/plain");
+        share.putExtra(Intent.EXTRA_SUBJECT, "Infinity Meta Kiosk diagnostics");
+        share.putExtra(Intent.EXTRA_TEXT, diagnostics);
+        startActivity(Intent.createChooser(share, "Send diagnostics log"));
+    }
+
+    private void launchKnoxRemoteSupport() {
+        String[] packages = {
+                "com.samsung.knox.remotecontrol",
+                "com.samsung.android.knox.remotesupport",
+                "com.samsung.android.knox.remote"
+        };
+        for (String packageName : packages) {
+            Intent launch = getPackageManager().getLaunchIntentForPackage(packageName);
+            if (launch != null) {
+                startActivity(launch);
+                return;
+            }
+        }
+        Toast.makeText(this,
+                "Knox Remote Support is not installed on this device.",
+                Toast.LENGTH_LONG).show();
     }
 
     /*
