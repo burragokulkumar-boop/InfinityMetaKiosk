@@ -32,6 +32,7 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.ScrollView;
 import android.widget.Toast;
 
 import java.util.ArrayList;
@@ -687,11 +688,7 @@ public class MainActivity extends Activity {
         menuRow(
                 box,
                 "Open source",
-                v -> Toast.makeText(
-                        MainActivity.this,
-                        "Open source",
-                        Toast.LENGTH_SHORT
-                ).show()
+                v -> showOpenSource()
         );
 
         divider(box);
@@ -1482,6 +1479,176 @@ public class MainActivity extends Activity {
                     ),
                     WindowManager.LayoutParams.WRAP_CONTENT
             );
+        }
+    }
+
+
+    /*
+     * Open Source Software screen, styled after the supplied tablet reference.
+     * The page is a real scrollable Android UI, not a wallpaper or image.
+     */
+    private void showOpenSource() {
+        final Dialog dialog = new Dialog(this);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(Color.WHITE);
+
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setPadding(dp(18), 0, dp(18), 0);
+
+        TextView back = label("‹", 34, Color.rgb(45, 45, 45));
+        back.setGravity(Gravity.CENTER);
+        header.addView(back, new LinearLayout.LayoutParams(dp(42), dp(54)));
+        TextView pageTitle = label("Open source", 19, Color.rgb(25, 25, 25));
+        pageTitle.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        header.addView(pageTitle, new LinearLayout.LayoutParams(0, dp(54), 1));
+        back.setOnClickListener(v -> dialog.dismiss());
+        root.addView(header);
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(false);
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(22), dp(22), dp(22), dp(32));
+
+        TextView heading = label("Open Source Software", 22, Color.rgb(35, 35, 35));
+        heading.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        heading.setGravity(Gravity.CENTER);
+        content.addView(heading, new LinearLayout.LayoutParams(-1, dp(58)));
+
+        TextView notice = label(
+                "The following sets forth attribution notices for third party software that may be contained in portions of this product.",
+                12, Color.rgb(55, 55, 55));
+        notice.setGravity(Gravity.CENTER);
+        notice.setPadding(dp(12), dp(8), dp(12), dp(8));
+        content.addView(notice, new LinearLayout.LayoutParams(-1, dp(58)));
+
+        TextView contact = label("If you have any questions, please contact ", 12,
+                Color.rgb(55, 55, 55));
+        contact.setGravity(Gravity.CENTER);
+        content.addView(contact, new LinearLayout.LayoutParams(-1, dp(30)));
+
+        TextView email = label("ems.support@samsung.com", 12, Color.rgb(74, 105, 177));
+        email.setGravity(Gravity.CENTER);
+        email.setPaintFlags(email.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
+        email.setOnClickListener(v -> {
+            try {
+                Intent mail = new Intent(Intent.ACTION_SENDTO,
+                        Uri.parse("mailto:ems.support@samsung.com"));
+                startActivity(mail);
+            } catch (Exception ignored) { }
+        });
+        content.addView(email, new LinearLayout.LayoutParams(-1, dp(28)));
+
+        content.addView(new View(this), new LinearLayout.LayoutParams(-1, dp(28)));
+
+        // Three-column license table header.
+        LinearLayout tableHeader = new LinearLayout(this);
+        tableHeader.setOrientation(LinearLayout.HORIZONTAL);
+        tableHeader.setBackgroundColor(Color.rgb(91, 113, 128));
+        String[] headers = {"License", "Open Source Software", "License Text"};
+        float[] weights = {1.0f, 1.8f, 3.2f};
+        for (int i = 0; i < headers.length; i++) {
+            TextView cell = label(headers[i], 11, Color.WHITE);
+            cell.setGravity(Gravity.CENTER);
+            cell.setPadding(dp(4), dp(8), dp(4), dp(8));
+            tableHeader.addView(cell, new LinearLayout.LayoutParams(0, dp(34), weights[i]));
+        }
+        content.addView(tableHeader);
+
+        LinearLayout tableRow = new LinearLayout(this);
+        tableRow.setOrientation(LinearLayout.HORIZONTAL);
+        tableRow.setBackgroundColor(Color.WHITE);
+
+        TextView licenseName = label("Apache 2.0", 11, Color.rgb(65, 65, 65));
+        licenseName.setPadding(dp(5), dp(12), dp(5), dp(12));
+        licenseName.setGravity(Gravity.TOP);
+        tableRow.addView(licenseName, new LinearLayout.LayoutParams(0, -1, 1.0f));
+
+        TextView softwareName = label("Android application\nInfinityMetaKiosk", 11,
+                Color.rgb(65, 65, 65));
+        softwareName.setPadding(dp(5), dp(12), dp(5), dp(12));
+        softwareName.setGravity(Gravity.TOP);
+        tableRow.addView(softwareName, new LinearLayout.LayoutParams(0, -1, 1.8f));
+
+        TextView licenseText = label(
+                "Apache License\nVersion 2.0, January 2004\n\n" +
+                "http://www.apache.org/licenses/\n\n" +
+                "TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n" +
+                "1. Definitions.\n\n" +
+                "\"License\" shall mean the terms and conditions for use, reproduction, " +
+                "and distribution as defined by Sections 1 through 9 of this document.\n\n" +
+                "\"Licensor\" shall mean the copyright owner or entity authorized by the " +
+                "copyright owner that is granting the License.\n\n" +
+                "\"Legal Entity\" shall mean the union of the acting entity and all other " +
+                "entities that control, are controlled by, or are under common control with " +
+                "that entity.\n\n" +
+                "\"You\" (or \"Your\") shall mean an individual or Legal Entity exercising " +
+                "permissions granted by this License.\n\n" +
+                "\"Source\" form shall mean the preferred form for making modifications, " +
+                "including software source code, documentation source, and configuration files.\n\n" +
+                "\"Object\" form shall mean any form resulting from mechanical transformation " +
+                "or translation of a Source form, including compiled object code, generated " +
+                "documentation, and conversions to other media types.\n\n" +
+                "2. Grant of Copyright License. Subject to the terms and conditions of this " +
+                "License, each Contributor hereby grants to You a perpetual, worldwide, " +
+                "non-exclusive, no-charge, royalty-free, irrevocable copyright license to " +
+                "reproduce, prepare Derivative Works of, publicly display, publicly perform, " +
+                "sublicense, and distribute the Work and such Derivative Works in Source or Object form.\n\n" +
+                "3. Grant of Patent License. Each Contributor grants You a perpetual, " +
+                "worldwide, non-exclusive, no-charge, royalty-free, irrevocable patent license " +
+                "to make, have made, use, offer to sell, sell, import, and otherwise transfer the Work.\n\n" +
+                "4. Redistribution. You may reproduce and distribute copies of the Work or " +
+                "Derivative Works thereof in any medium, with or without modifications, " +
+                "provided that You meet the conditions of this License.\n\n" +
+                "5. Submission of Contributions. Unless You explicitly state otherwise, " +
+                "any Contribution intentionally submitted for inclusion in the Work shall be " +
+                "under the terms and conditions of this License.\n\n" +
+                "6. Trademarks. This License does not grant permission to use the trade names, " +
+                "trademarks, service marks, or product names of the Licensor.\n\n" +
+                "7. Disclaimer of Warranty. Unless required by applicable law or agreed to " +
+                "in writing, the Licensor provides the Work on an \"AS IS\" BASIS, WITHOUT " +
+                "WARRANTIES OR CONDITIONS OF ANY KIND.\n\n" +
+                "8. Limitation of Liability. In no event and under no legal theory shall any " +
+                "Contributor be liable to You for damages arising as a result of this License " +
+                "or out of the use or inability to use the Work.\n\n" +
+                "9. Accepting Warranty or Additional Liability. While redistributing the " +
+                "Work or Derivative Works, You may choose to offer, and charge a fee for, " +
+                "acceptance of support, warranty, indemnity, or other liability obligations.\n\n" +
+                "END OF TERMS AND CONDITIONS\n\n" +
+                "The complete license text is available at http://www.apache.org/licenses/LICENSE-2.0",
+                10, Color.rgb(65, 65, 65));
+        licenseText.setGravity(Gravity.TOP);
+        licenseText.setPadding(dp(6), dp(8), dp(6), dp(18));
+        licenseText.setTextIsSelectable(true);
+        tableRow.addView(licenseText, new LinearLayout.LayoutParams(0, -1, 3.2f));
+
+        tableRow.setBackground(new android.graphics.drawable.GradientDrawable());
+        content.addView(tableRow, new LinearLayout.LayoutParams(-1, -2));
+        scroll.addView(content);
+        root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+
+        dialog.setContentView(root);
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawableResource(android.R.color.white);
+            window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            WindowManager.LayoutParams params = new WindowManager.LayoutParams();
+            params.copyFrom(window.getAttributes());
+            params.width = WindowManager.LayoutParams.MATCH_PARENT;
+            params.height = WindowManager.LayoutParams.MATCH_PARENT;
+            params.gravity = Gravity.CENTER;
+            params.dimAmount = 0f;
+            window.setAttributes(params);
+        }
+        dialog.setCancelable(true);
+        dialog.show();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setLayout(
+                    WindowManager.LayoutParams.MATCH_PARENT,
+                    WindowManager.LayoutParams.MATCH_PARENT);
         }
     }
 
