@@ -77,9 +77,11 @@ public class MainActivity extends Activity {
                 Color.rgb(103, 184, 213)
         );
 
-        getWindow().setNavigationBarColor(
-                Color.BLACK
-        );
+        // White navigation strip with dark Android navigation icons.
+        getWindow().setNavigationBarColor(Color.WHITE);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            getWindow().setNavigationBarContrastEnforced(false);
+        }
 
         getWindow().setSoftInputMode(
                 WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING
@@ -442,44 +444,35 @@ public class MainActivity extends Activity {
     }
 
     /*
-     * Hide only the STATUS BAR.
-     *
-     * The navigation bar is deliberately left visible
-     * so Android can show the Home button.
+     * Keep Android's navigation controls visible. The white system navigation
+     * bar matches the tablet reference. Lock Task still keeps Overview/Recent
+     * Apps disabled; Home returns to this kiosk and Back is handled by the
+     * foreground app (including Infinity Learn).
      */
     private void hideSystemBars() {
-
         try {
+            Window window = getWindow();
+            window.setNavigationBarColor(Color.WHITE);
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-
-                Window window = getWindow();
                 WindowInsetsController controller = window.getInsetsController();
-
                 if (controller != null) {
-                    /*
-                     * Keep the status bar visible so time/date and battery
-                     * remain at the top. Hide only navigation controls.
-                     * Notification/Quick Settings access remains restricted
-                     * by Lock Task features.
-                     */
-                    controller.show(WindowInsets.Type.statusBars());
-                    controller.hide(WindowInsets.Type.navigationBars());
-                    controller.setSystemBarsBehavior(
-                            WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                    controller.show(
+                            WindowInsets.Type.statusBars()
+                                    | WindowInsets.Type.navigationBars()
+                    );
+                    controller.setSystemBarsAppearance(
+                            WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+                            WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
                     );
                 }
-
             } else {
-
-                getWindow().getDecorView().setSystemUiVisibility(
-                        View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                                | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                );
+                int flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                }
+                window.getDecorView().setSystemUiVisibility(flags);
             }
-
         } catch (Exception ignored) {
         }
     }
