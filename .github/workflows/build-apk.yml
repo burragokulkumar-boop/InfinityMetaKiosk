@@ -144,6 +144,12 @@ jobs:
                   versionName "${{ inputs.version_name }}"
               }
 
+              // BuildConfig generation is disabled by default in newer AGP versions.
+              // MainActivity reads BuildConfig.VERSION_NAME, so enable it explicitly.
+              buildFeatures {
+                  buildConfig true
+              }
+
               signingConfigs {
                   release {
                       storeFile file("../infinitymeta-release.jks")
