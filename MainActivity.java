@@ -30,6 +30,7 @@ import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -1334,23 +1335,154 @@ public class MainActivity extends Activity {
      */
     private void confirmClearAppData() {
 
-        new AlertDialog.Builder(this)
-                .setTitle(
-                        "Clear app data"
-                )
-                .setMessage(
-                        "This will clear all data for Infinity Learn on this tablet. Continue?"
-                )
-                .setNegativeButton(
-                        "Cancel",
-                        null
-                )
-                .setPositiveButton(
-                        "Clear",
-                        (dialog, which) ->
-                                clearInfinityLearnData()
-                )
-                .show();
+        // Match the Samsung-style selection sheet in the supplied reference.
+        Dialog dialog = new Dialog(this);
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(28), dp(18), dp(28), dp(14));
+        panel.setBackground(rounded(28, Color.WHITE));
+
+        TextView heading = label(
+                "Clear app data",
+                18,
+                Color.rgb(45, 45, 45)
+        );
+        heading.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        panel.addView(heading, new LinearLayout.LayoutParams(-1, dp(56)));
+
+        View divider = new View(this);
+        divider.setBackgroundColor(Color.rgb(242, 242, 242));
+        panel.addView(divider, new LinearLayout.LayoutParams(-1, dp(1)));
+
+        // First line is the section label shown in the reference.
+        LinearLayout sectionRow = new LinearLayout(this);
+        sectionRow.setGravity(Gravity.CENTER_VERTICAL);
+        sectionRow.setPadding(dp(2), 0, 0, 0);
+
+        TextView sectionRadio = label("○", 25, Color.rgb(160, 166, 176));
+        sectionRow.addView(sectionRadio, new LinearLayout.LayoutParams(dp(42), dp(66)));
+
+        TextView sectionText = label(
+                "Clear app data",
+                16,
+                Color.rgb(65, 65, 65)
+        );
+        sectionText.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        sectionRow.addView(sectionText, new LinearLayout.LayoutParams(0, dp(66), 1));
+        panel.addView(sectionRow);
+
+        View rowDivider = new View(this);
+        rowDivider.setBackgroundColor(Color.rgb(246, 246, 246));
+        panel.addView(rowDivider, new LinearLayout.LayoutParams(-1, dp(1)));
+
+        boolean[] selected = { false };
+
+        LinearLayout appRow = new LinearLayout(this);
+        appRow.setGravity(Gravity.CENTER_VERTICAL);
+        appRow.setPadding(dp(2), 0, 0, 0);
+
+        TextView appRadio = label("○", 25, Color.rgb(160, 166, 176));
+        appRow.addView(appRadio, new LinearLayout.LayoutParams(dp(42), dp(72)));
+
+        ImageView appIcon = new ImageView(this);
+        appIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        try {
+            appIcon.setImageDrawable(
+                    getPackageManager().getApplicationIcon(INFINITY_META_PACKAGE)
+            );
+        } catch (Exception ignored) {
+            // Keep the row usable if Infinity Meta is not installed.
+            TextView fallback = label("›", 30, Color.rgb(0, 190, 184));
+            appRow.addView(fallback, new LinearLayout.LayoutParams(dp(42), dp(72)));
+        }
+        if (appIcon.getDrawable() != null) {
+            LinearLayout.LayoutParams iconParams =
+                    new LinearLayout.LayoutParams(dp(34), dp(34));
+            iconParams.rightMargin = dp(20);
+            appRow.addView(appIcon, iconParams);
+        }
+
+        TextView appName = label(
+                "Infinity Meta",
+                16,
+                Color.rgb(90, 90, 90)
+        );
+        appRow.addView(appName, new LinearLayout.LayoutParams(0, dp(72), 1));
+        panel.addView(appRow);
+
+        View bottomDivider = new View(this);
+        bottomDivider.setBackgroundColor(Color.rgb(246, 246, 246));
+        panel.addView(bottomDivider, new LinearLayout.LayoutParams(-1, dp(1)));
+
+        LinearLayout actions = new LinearLayout(this);
+        actions.setGravity(Gravity.CENTER);
+        actions.setPadding(0, dp(12), 0, 0);
+
+        TextView cancel = label("Cancel", 16, Color.rgb(45, 45, 45));
+        cancel.setGravity(Gravity.CENTER);
+        actions.addView(cancel, new LinearLayout.LayoutParams(0, dp(58), 1));
+
+        TextView clear = label("Clear data", 16, Color.rgb(190, 190, 190));
+        clear.setGravity(Gravity.CENTER);
+        clear.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        actions.addView(clear, new LinearLayout.LayoutParams(0, dp(58), 1));
+        panel.addView(actions);
+
+        Runnable chooseApp = () -> {
+            selected[0] = !selected[0];
+            appRadio.setText(selected[0] ? "◉" : "○");
+            appRadio.setTextColor(
+                    selected[0]
+                            ? Color.rgb(82, 120, 197)
+                            : Color.rgb(160, 166, 176)
+            );
+            clear.setTextColor(
+                    selected[0]
+                            ? Color.rgb(82, 120, 197)
+                            : Color.rgb(190, 190, 190)
+            );
+        };
+
+        appRow.setOnClickListener(v -> chooseApp.run());
+        appRadio.setOnClickListener(v -> chooseApp.run());
+        appIcon.setOnClickListener(v -> chooseApp.run());
+        appName.setOnClickListener(v -> chooseApp.run());
+
+        cancel.setOnClickListener(v -> dialog.dismiss());
+        clear.setOnClickListener(v -> {
+            if (selected[0]) {
+                dialog.dismiss();
+                clearInfinityLearnData();
+            }
+        });
+
+        dialog.setContentView(panel);
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawableResource(android.R.color.transparent);
+            window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            WindowManager.LayoutParams params = new WindowManager.LayoutParams();
+            params.copyFrom(window.getAttributes());
+            params.width = Math.min(
+                    dp(610),
+                    (int) (getResources().getDisplayMetrics().widthPixels * 0.90f)
+            );
+            params.height = WindowManager.LayoutParams.WRAP_CONTENT;
+            params.gravity = Gravity.CENTER;
+            params.dimAmount = 0.55f;
+            window.setAttributes(params);
+        }
+        dialog.show();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+            dialog.getWindow().setLayout(
+                    Math.min(
+                            dp(610),
+                            (int) (getResources().getDisplayMetrics().widthPixels * 0.90f)
+                    ),
+                    WindowManager.LayoutParams.WRAP_CONTENT
+            );
+        }
     }
 
     private void clearInfinityLearnData() {
