@@ -710,7 +710,7 @@ public class MainActivity extends Activity {
         }
 
         // Fixed device alias requested for the kiosk information panel.
-        String deviceAlias = "2680657734";
+        String deviceAlias = "268065734";
 
         TextView version =
                 label(
