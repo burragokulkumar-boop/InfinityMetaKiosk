@@ -930,212 +930,176 @@ public class MainActivity extends Activity {
     }
 
     /*
-     * SETTINGS POPUP
+     * SETTINGS POPUP - styled to match the supplied tablet screenshot.
      */
     private void showSettings() {
 
-        final Dialog settingsDialog =
-                new Dialog(this);
+        final Dialog settingsDialog = new Dialog(this);
 
-        LinearLayout box =
-                new LinearLayout(this);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(26), dp(14), dp(26), dp(8));
+        box.setBackground(rounded(28, Color.WHITE));
 
-        box.setOrientation(
-                LinearLayout.VERTICAL
-        );
-
-        box.setPadding(
-                dp(26),
-                dp(14),
-                dp(26),
-                dp(8)
-        );
-
-        box.setBackground(
-                rounded(
-                        28,
-                        Color.WHITE
-                )
-        );
-
-        TextView title =
-                label(
-                        "Settings",
-                        20,
-                        Color.rgb(24, 24, 24)
-                );
-
-        title.setTypeface(
-                Typeface.DEFAULT,
-                Typeface.BOLD
-        );
-
-        box.addView(
-                title,
-                new LinearLayout.LayoutParams(
-                        -1,
-                        dp(55)
-                )
-        );
+        TextView title = label("Settings", 20, Color.rgb(24, 24, 24));
+        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        title.setGravity(Gravity.CENTER_VERTICAL);
+        box.addView(title, new LinearLayout.LayoutParams(-1, dp(55)));
 
         divider(box);
 
-        /*
-         * Wi-Fi
-         */
-        settingsRow(
-                box,
-                "Wi-Fi",
-                "On",
-                v -> openWifiSettings()
-        );
-
-        /*
-         * Auto-rotate
-         */
-        settingsRow(
-                box,
-                "Auto-rotate",
-                getAutoRotateState(),
-                v -> openAutoRotateSettings()
-        );
-
-        /*
-         * Display
-         */
-        settingsRow(
-                box,
-                "Display",
-                "",
-                v -> openDisplaySettings()
-        );
+        settingsRow(box, 0, "Wi-Fi", "On", v -> openWifiSettings());
+        settingsRow(box, 1, "Auto-rotate", getAutoRotateState(),
+                v -> openAutoRotateSettings());
+        settingsRow(box, 2, "Display", "",
+                v -> openDisplaySettings());
+        settingsRow(box, 3, "Eye comfort shield", "",
+                v -> openEyeComfortSettings());
 
         divider(box);
 
-        TextView done =
-                label(
-                        "Done",
-                        17,
-                        Color.rgb(20, 20, 20)
-                );
+        TextView done = label("Done", 17, Color.rgb(20, 20, 20));
+        done.setGravity(Gravity.CENTER);
+        done.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        done.setOnClickListener(v -> settingsDialog.dismiss());
+        box.addView(done, new LinearLayout.LayoutParams(-1, dp(65)));
 
-        done.setGravity(
-                Gravity.CENTER
-        );
+        settingsDialog.setContentView(box);
 
-        done.setTypeface(
-                Typeface.DEFAULT,
-                Typeface.BOLD
-        );
-
-        done.setOnClickListener(
-                v -> settingsDialog.dismiss()
-        );
-
-        box.addView(
-                done,
-                new LinearLayout.LayoutParams(
-                        -1,
-                        dp(65)
-                )
-        );
-
-        settingsDialog.setContentView(
-                box
-        );
-
-        Window w =
-                settingsDialog.getWindow();
-
+        Window w = settingsDialog.getWindow();
         if (w != null) {
-
-            w.setBackgroundDrawableResource(
-                    android.R.color.transparent
-            );
+            w.setBackgroundDrawableResource(android.R.color.transparent);
         }
 
         settingsDialog.show();
-
         w = settingsDialog.getWindow();
 
         if (w != null) {
-
-            int width = getKioskPanelWidth();
-
-            WindowManager.LayoutParams params =
-                    w.getAttributes();
-
-            params.width = width;
-            params.height =
-                    WindowManager.LayoutParams.WRAP_CONTENT;
-
-            params.gravity =
-                    Gravity.BOTTOM |
-                    Gravity.CENTER_HORIZONTAL;
-
-            // Keep the Settings panel slightly above the bottom edge.
+            WindowManager.LayoutParams params = w.getAttributes();
+            params.width = getKioskPanelWidth();
+            params.height = WindowManager.LayoutParams.WRAP_CONTENT;
+            params.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
             params.y = dp(70);
-
             w.setAttributes(params);
         }
     }
 
     private void settingsRow(
             LinearLayout box,
+            int iconKind,
             String name,
             String value,
             View.OnClickListener action
     ) {
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setMinimumHeight(dp(82));
+        row.setPadding(0, dp(5), 0, dp(5));
 
-        LinearLayout row =
-                new LinearLayout(this);
+        View icon = new SettingsIconView(this, iconKind);
+        LinearLayout.LayoutParams iconParams =
+                new LinearLayout.LayoutParams(dp(48), dp(48));
+        iconParams.rightMargin = dp(18);
+        row.addView(icon, iconParams);
 
-        row.setGravity(
-                Gravity.CENTER_VERTICAL
-        );
+        LinearLayout textColumn = new LinearLayout(this);
+        textColumn.setOrientation(LinearLayout.VERTICAL);
+        textColumn.setGravity(Gravity.CENTER_VERTICAL);
 
-        TextView text =
-                label(
-                        name + "\n" + value,
-                        17,
-                        Color.rgb(12, 12, 12)
-                );
-        text.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        TextView heading = label(name, 17, Color.rgb(24, 24, 24));
+        heading.setTypeface(Typeface.create(
+                "sans-serif-medium", Typeface.NORMAL));
+        textColumn.addView(heading,
+                new LinearLayout.LayoutParams(-1, -2));
 
-        row.addView(
-                text,
-                new LinearLayout.LayoutParams(
-                        0,
-                        dp(82),
-                        1
-                )
-        );
+        if (value != null && !value.isEmpty()) {
+            TextView status = label(value, 14, Color.rgb(105, 126, 190));
+            status.setTypeface(Typeface.create(
+                    "sans-serif", Typeface.NORMAL));
+            textColumn.addView(status,
+                    new LinearLayout.LayoutParams(-1, -2));
+        }
 
-        TextView arrow =
-                label(
-                        "›",
-                        28,
-                        Color.rgb(30, 30, 30)
-                );
-        arrow.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        row.addView(textColumn,
+                new LinearLayout.LayoutParams(0, dp(72), 1));
 
-        arrow.setGravity(
-                Gravity.CENTER
-        );
+        TextView arrow = label("›", 27, Color.rgb(145, 145, 145));
+        arrow.setGravity(Gravity.CENTER);
+        arrow.setTypeface(Typeface.create(
+                "sans-serif-light", Typeface.NORMAL));
+        row.addView(arrow,
+                new LinearLayout.LayoutParams(dp(42), dp(72)));
 
-        row.addView(
-                arrow,
-                new LinearLayout.LayoutParams(
-                        dp(55),
-                        dp(82)
-                )
-        );
+        row.setBackgroundResource(android.R.color.transparent);
+        row.setClickable(true);
+        row.setOnClickListener(action);
+        box.addView(row,
+                new LinearLayout.LayoutParams(-1, dp(82)));
+    }
 
-        row.setOnClickListener(
-                action
-        );
+    /*
+     * Blue circular settings icons with white line artwork.
+     * 0 = Wi-Fi, 1 = Auto-rotate, 2 = Display, 3 = Eye comfort.
+     */
+    private class SettingsIconView extends View {
+        private final int kind;
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-        box.addView(row);
+        SettingsIconView(Context context, int iconKind) {
+            super(context);
+            kind = iconKind;
+            setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            float cx = getWidth() / 2f;
+            float cy = getHeight() / 2f;
+            float scale = Math.min(getWidth(), getHeight()) / 48f;
+            canvas.save();
+            canvas.translate(cx, cy);
+            canvas.scale(scale, scale);
+
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(Color.rgb(53, 119, 232));
+            canvas.drawCircle(0, 0, 24, paint);
+
+            paint.setColor(Color.WHITE);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(1.9f);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setStrokeJoin(Paint.Join.ROUND);
+
+            if (kind == 0) {
+                canvas.drawArc(-14, -13, 14, 15, 225, 90, false, paint);
+                canvas.drawArc(-9, -8, 9, 11, 225, 90, false, paint);
+                canvas.drawArc(-4, -3, 4, 6, 225, 90, false, paint);
+                paint.setStyle(Paint.Style.FILL);
+                canvas.drawCircle(0, 10, 1.8f, paint);
+            } else if (kind == 1) {
+                canvas.drawArc(-13, -13, 13, 13, 205, 250, false, paint);
+                canvas.drawLine(-12, -8, -12, -15, paint);
+                canvas.drawLine(-12, -15, -5, -15, paint);
+                canvas.drawArc(-13, -13, 13, 13, 25, 250, false, paint);
+                canvas.drawLine(12, 8, 12, 15, paint);
+                canvas.drawLine(12, 15, 5, 15, paint);
+            } else if (kind == 2) {
+                canvas.drawRoundRect(-13, -15, 13, 12, 2, 2, paint);
+                canvas.drawLine(-5, 16, 5, 16, paint);
+                canvas.drawLine(0, 12, 0, 16, paint);
+                canvas.drawLine(-8, 7, 8, 7, paint);
+            } else {
+                canvas.drawOval(-15, -9, 15, 9, paint);
+                paint.setStyle(Paint.Style.FILL);
+                canvas.drawCircle(0, 0, 4.2f, paint);
+                paint.setStyle(Paint.Style.STROKE);
+                canvas.drawArc(-7, -15, 7, 15, 250, 40, false, paint);
+            }
+
+            canvas.restore();
+        }
     }
 
     private String getAutoRotateState() {
@@ -1201,6 +1165,11 @@ public class MainActivity extends Activity {
 
             openDisplaySettings();
         }
+    }
+
+    private void openEyeComfortSettings() {
+        // Android exposes Eye comfort / Night Light through Display settings.
+        openDisplaySettings();
     }
 
     private void openDisplaySettings() {
