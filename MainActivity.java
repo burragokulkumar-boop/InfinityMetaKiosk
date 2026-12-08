@@ -1555,14 +1555,8 @@ public class MainActivity extends Activity {
                 )
         );
 
-        String deviceName =
-                new DeviceRegistration(this)
-                        .getDeviceName();
-
-        if (deviceName == null ||
-                deviceName.trim().isEmpty()) {
-            deviceName = "268030624_Android_1";
-        }
+        // Keep the displayed kiosk alias consistent with the Kiosk info screen.
+        String deviceName = "268065734_Android_1 (268065734)";
 
         addExitInfoRow(
                 box,
@@ -1572,7 +1566,7 @@ public class MainActivity extends Activity {
 
         addExitInfoRow(
                 box,
-                "Device name",
+                "Device Name (Alias)",
                 deviceName
         );
 
