@@ -1145,9 +1145,10 @@ public class MainActivity extends Activity {
         row.setPadding(0, dp(5), 0, dp(5));
 
         View icon = new SettingsIconView(this, iconKind);
+        // Match the compact 36–38dp blue icon circles in the tablet reference.
         LinearLayout.LayoutParams iconParams =
-                new LinearLayout.LayoutParams(dp(48), dp(48));
-        iconParams.rightMargin = dp(18);
+                new LinearLayout.LayoutParams(dp(38), dp(38));
+        iconParams.rightMargin = dp(14);
         row.addView(icon, iconParams);
 
         LinearLayout textColumn = new LinearLayout(this);
@@ -1204,6 +1205,8 @@ public class MainActivity extends Activity {
             super.onDraw(canvas);
             float cx = getWidth() / 2f;
             float cy = getHeight() / 2f;
+            // Artwork is drawn on a 48-unit canvas and scaled into the
+            // smaller reference-sized circle, rather than using oversized icons.
             float scale = Math.min(getWidth(), getHeight()) / 48f;
             canvas.save();
             canvas.translate(cx, cy);
@@ -1215,7 +1218,7 @@ public class MainActivity extends Activity {
 
             paint.setColor(Color.WHITE);
             paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(1.9f);
+            paint.setStrokeWidth(1.55f);
             paint.setStrokeCap(Paint.Cap.ROUND);
             paint.setStrokeJoin(Paint.Join.ROUND);
 
@@ -1233,16 +1236,15 @@ public class MainActivity extends Activity {
                 canvas.drawLine(12, 8, 12, 15, paint);
                 canvas.drawLine(12, 15, 5, 15, paint);
             } else if (kind == 2) {
-                canvas.drawRoundRect(-13, -15, 13, 12, 2, 2, paint);
-                canvas.drawLine(-5, 16, 5, 16, paint);
-                canvas.drawLine(0, 12, 0, 16, paint);
-                canvas.drawLine(-8, 7, 8, 7, paint);
+                // Portrait display/device symbol, not a wide desktop monitor.
+                canvas.drawRoundRect(-9, -15, 9, 15, 2.2f, 2.2f, paint);
+                canvas.drawLine(-5, -10, 5, -10, paint);
+                canvas.drawLine(-2, 11, 2, 11, paint);
             } else {
-                canvas.drawOval(-15, -9, 15, 9, paint);
-                paint.setStyle(Paint.Style.FILL);
-                canvas.drawCircle(0, 0, 4.2f, paint);
-                paint.setStyle(Paint.Style.STROKE);
-                canvas.drawArc(-7, -15, 7, 15, 250, 40, false, paint);
+                // Eye-comfort icon: the two linked loops shown in the reference.
+                canvas.drawOval(-15, -7, 1, 7, paint);
+                canvas.drawOval(-1, -7, 15, 7, paint);
+                canvas.drawLine(-1, 0, 1, 0, paint);
             }
 
             canvas.restore();
