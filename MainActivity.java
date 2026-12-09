@@ -573,6 +573,45 @@ public class MainActivity extends Activity {
         return t;
     }
 
+    private void addKioskInfoItem(
+            LinearLayout parent,
+            String heading,
+            String value,
+            int heightDp
+    ) {
+        LinearLayout item = new LinearLayout(this);
+        item.setOrientation(LinearLayout.VERTICAL);
+        item.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView title = label(
+                heading,
+                16,
+                Color.rgb(45, 45, 45)
+        );
+        title.setTypeface(Typeface.DEFAULT, Typeface.NORMAL);
+
+        TextView detail = label(
+                value,
+                14,
+                Color.rgb(125, 125, 125)
+        );
+        detail.setTypeface(Typeface.DEFAULT, Typeface.NORMAL);
+
+        item.addView(
+                title,
+                new LinearLayout.LayoutParams(-1, dp(27))
+        );
+        item.addView(
+                detail,
+                new LinearLayout.LayoutParams(-1, dp(25))
+        );
+
+        parent.addView(
+                item,
+                new LinearLayout.LayoutParams(-1, dp(heightDp))
+        );
+    }
+
     private GradientDrawable rounded(
             int radius,
             int color
