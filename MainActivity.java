@@ -704,44 +704,17 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) {
         }
 
-        // Fixed device alias requested for the kiosk information panel.
+        // Keep the alias fixed to the requested device ID.
         String deviceAlias = "268065734";
 
-        TextView version =
-                label(
-                        "Version\\n" + BuildConfig.VERSION_NAME,
-                        16,
-                        Color.rgb(24, 24, 24)
-                );
-
-        version.setPadding(0, dp(10), 0, 0);
-        box.addView(
-                version,
-                new LinearLayout.LayoutParams(-1, dp(81))
+        addKioskInfoItem(
+                box, "Version", BuildConfig.VERSION_NAME, 81
         );
-
-        TextView date =
-                label(
-                        "Installed date\\n" + installedDate,
-                        16,
-                        Color.rgb(24, 24, 24)
-                );
-
-        box.addView(
-                date,
-                new LinearLayout.LayoutParams(-1, dp(77))
+        addKioskInfoItem(
+                box, "Installed date", installedDate, 81
         );
-
-        TextView alias =
-                label(
-                        "Device alias\\n" + deviceAlias,
-                        16,
-                        Color.rgb(24, 24, 24)
-                );
-
-        box.addView(
-                alias,
-                new LinearLayout.LayoutParams(-1, dp(77))
+        addKioskInfoItem(
+                box, "Device alias", deviceAlias, 81
         );
 
         TextView done =
