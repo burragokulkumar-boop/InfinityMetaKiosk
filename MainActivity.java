@@ -44,7 +44,7 @@ public class MainActivity extends Activity {
             "apps.infinitylearn.lms";
 
     private static final String EXIT_KIOSK_PIN =
-            "7396315765";
+            "12345678";
 
     private DevicePolicyManager devicePolicyManager;
     private ComponentName adminComponent;
